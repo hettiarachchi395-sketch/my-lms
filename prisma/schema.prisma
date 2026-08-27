@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id       String         @id @default(uuid())
+  name     String
+  email    String         @unique
+  password String
+  role     String         @default("STUDENT")
+  progress UserProgress[]
+}
+
+model Course {
+  id          String    @id @default(uuid())
+  title       String
+  description String
+  chapters    Chapter[]
+}
+
+model Chapter {
+  id       String         @id @default(uuid())
+  title    String
+  videoUrl String
+  courseId String
+  course   Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress UserProgress[]
+}
+
+model UserProgress {
+  id          String  @id @default(uuid())
+  userId      String
+  chapterId   String
+  isCompleted Boolean @default(true)
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter     Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+}
